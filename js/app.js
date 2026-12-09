@@ -359,40 +359,91 @@
   var arr = null;
   function iniciarArrastre() {
     var est = $('#estante');
-    est.addEventListener('pointerdown', function (e) {
-      var f = e.target.closest('.pieza__foto'); if (!f || e.button > 0) return;
-      arr = { id: +f.closest('.pieza').dataset.id, x: e.clientX, y: e.clientY, el: f, activo: false, tipo: e.pointerType, pid: e.pointerId };
-    });
-    window.addEventListener('pointermove', function (e) {
-      if (!arr || e.pointerId !== arr.pid) return;
-      var dx = e.clientX - arr.x, dy = e.clientY - arr.y;
-      if (!arr.activo) {
-        var empieza = arr.tipo === 'mouse' ? Math.hypot(dx, dy) > 8 : (dy > 14 && Math.abs(dy) > Math.abs(dx));
-        if (!empieza) return;
-        arr.activo = true;
-        try { arr.el.setPointerCapture(arr.pid); } catch (err) { /* puntero ya liberado */ }
-        arr.f = document.createElement('div'); arr.f.className = 'fantasma';
-        arr.f.innerHTML = '<img src="' + fotoMini(porId[arr.id]) + '" alt="">';
-        document.body.appendChild(arr.f);
-        document.body.classList.add('is-arrastrando');
-      }
-      arr.f.style.left = e.clientX + 'px'; arr.f.style.top = e.clientY + 'px';
-      $('#dropCaja').classList.toggle('is-sobre', sobre($('#dropCaja'), e));
-      e.preventDefault();
-    }, { passive: false });
-    function soltar(e) {
-      if (!arr || e.pointerId !== arr.pid) return;
+    var zonaCaja = $('.ritual') || $('#dropCaja');
+    function levantar(x, y) {
+      arr.activo = true;
+      arr.f = document.createElement('div'); arr.f.className = 'fantasma' + (arr.tipo === 'touch' ? ' fantasma--dedo' : '');
+      arr.f.innerHTML = '<img src="' + fotoMini(porId[arr.id]) + '" alt="">';
+      document.body.appendChild(arr.f);
+      document.body.classList.add('is-arrastrando');
+      llevar(x, y);
+    }
+    function llevar(x, y) {
+      arr.f.style.left = x + 'px'; arr.f.style.top = y + 'px';
+      var p = { clientX: x, clientY: y };
+      $('#dropCaja').classList.toggle('is-sobre', sobre(arr.tipo === 'touch' ? zonaCaja : $('#dropCaja'), p, 10));
+    }
+    function terminar(x, y, vale) {
       var a = arr; arr = null;
+      if (!a) return;
+      clearTimeout(a.espera);
       if (!a.activo) return;
       document.body.classList.remove('is-arrastrando');
       $('#dropCaja').classList.remove('is-sobre');
       a.f.remove();
       a.el.dataset.arrastrada = '1';
-      setTimeout(function () { delete a.el.dataset.arrastrada; }, 60);
-      if (e.type === 'pointerup' && (sobre($('#dropCaja'), e, 30) || sobre($('#btnCarrito'), e, 20))) sumar(a.id, 1, { x: e.clientX, y: e.clientY });
+      setTimeout(function () { delete a.el.dataset.arrastrada; }, 400);
+      var p = { clientX: x, clientY: y };
+      if (vale && (sobre(a.tipo === 'touch' ? zonaCaja : $('#dropCaja'), p, 30) || sobre($('#btnCarrito'), p, 20))) sumar(a.id, 1, { x: x, y: y });
+    }
+
+    // Mouse y lápiz
+    est.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch') return;
+      var f = e.target.closest('.pieza__foto'); if (!f || e.button > 0) return;
+      arr = { id: +f.closest('.pieza').dataset.id, x: e.clientX, y: e.clientY, el: f, activo: false, tipo: 'mouse', pid: e.pointerId };
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!arr || arr.tipo !== 'mouse' || e.pointerId !== arr.pid) return;
+      if (!arr.activo) {
+        if (Math.hypot(e.clientX - arr.x, e.clientY - arr.y) <= 8) return;
+        try { arr.el.setPointerCapture(arr.pid); } catch (err) { /* puntero ya liberado */ }
+        levantar(e.clientX, e.clientY);
+      }
+      llevar(e.clientX, e.clientY);
+      e.preventDefault();
+    }, { passive: false });
+    function soltar(e) {
+      if (!arr || arr.tipo !== 'mouse' || e.pointerId !== arr.pid) return;
+      terminar(e.clientX, e.clientY, e.type === 'pointerup');
     }
     window.addEventListener('pointerup', soltar);
     window.addEventListener('pointercancel', soltar);
+
+    // Dedo: la pieza se levanta al arrastrarla hacia abajo o al mantenerla apretada un instante.
+    // Deslizar hacia los costados sigue moviendo el estante y hacia arriba sigue bajando la página.
+    function dedo(e) { for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === arr.pid) return e.changedTouches[i]; }
+    est.addEventListener('touchstart', function (e) {
+      var f = e.target.closest('.pieza__foto'); if (!f || arr || e.touches.length > 1) return;
+      var t = e.changedTouches[0];
+      arr = { id: +f.closest('.pieza').dataset.id, x: t.clientX, y: t.clientY, el: f, activo: false, tipo: 'touch', pid: t.identifier };
+      arr.espera = setTimeout(function () {
+        if (!arr || arr.activo) return;
+        levantar(arr.x, arr.y);
+        if (navigator.vibrate) { try { navigator.vibrate(12); } catch (err) { /* sin vibración */ } }
+      }, 260);
+    }, { passive: true });
+    window.addEventListener('touchmove', function (e) {
+      if (!arr || arr.tipo !== 'touch') return;
+      var t = dedo(e); if (!t) return;
+      if (!arr.activo) {
+        var dx = t.clientX - arr.x, dy = t.clientY - arr.y;
+        if (dy > 4 && dy > Math.abs(dx) * 1.2 && e.cancelable) { clearTimeout(arr.espera); levantar(t.clientX, t.clientY); }
+        else { if (Math.hypot(dx, dy) > 9) { clearTimeout(arr.espera); arr = null; } return; }   // es un deslizamiento normal
+      }
+      if (e.cancelable) e.preventDefault();
+      llevar(t.clientX, t.clientY);
+    }, { passive: false });
+    function soltarDedo(e) {
+      if (!arr || arr.tipo !== 'touch') return;
+      var t = dedo(e); if (!t) return;
+      if (arr.activo && e.cancelable) e.preventDefault();      // que no se abra la ficha al soltar
+      terminar(t.clientX, t.clientY, e.type === 'touchend');
+    }
+    window.addEventListener('touchend', soltarDedo, { passive: false });
+    window.addEventListener('touchcancel', soltarDedo);
+    est.addEventListener('contextmenu', function (e) { if (e.target.closest('.pieza__foto') && matchMedia('(pointer: coarse)').matches) e.preventDefault(); });
+
     est.addEventListener('click', function (e) { var f = e.target.closest('.pieza__foto'); if (f && f.dataset.arrastrada) e.preventDefault(); }, true);
     est.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
