@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Buda · Joyas en plata 925, acero y alpaca</title>
+<meta name="description" content="Borrador de la nueva tienda de Buda: joyas en plata 925, acero y alpaca. Río Negro 1342, Montevideo. Envíos a todo el país.">
+<link rel="icon" href="https://buda.com.uy/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cfluna.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Ir al contenido</a>
+
+<!-- Encabezado -->
+<header class="cab" id="cab">
+  <button class="cab__menu" id="btnMenu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menuMovil">
+    <span></span><span></span>
+  </button>
+  <nav class="cab__nav" aria-label="Principal">
+    <div class="cab__item cab__item--mega">
+      <a href="#/tienda" class="cab__link">Tienda</a>
+      <div class="mega" id="mega"></div>
+    </div>
+    <a href="#/tienda/outlet" class="cab__link">Outlet</a>
+    <a href="#/sobre-buda" class="cab__link">Sobre Buda</a>
+    <a href="#/ayuda" class="cab__link">Ayuda</a>
+    <a href="#/contacto" class="cab__link">Contacto</a>
+  </nav>
+  <a class="cab__logo" href="#/" aria-label="Buda, inicio">
+    <img src="img/logo-buda.png" alt="Buda" width="606" height="150">
+  </a>
+  <div class="cab__acc">
+    <button class="icono" id="btnBuscar" aria-label="Buscar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    </button>
+    <button class="icono" id="btnFavs" aria-label="Favoritos">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.500 10c0 5.600-7.500 10-7.500 10Z"/></svg>
+      <b class="icono__n" id="nFavs" hidden>0</b>
+    </button>
+    <button class="alh-btn" id="btnCarrito" aria-label="Abrir mi alhajero">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.500h16v8a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 18.500v-8Z"/><path d="M4 10.500 6.200 5h11.600l2.200 5.500"/><path d="M10.500 13.500h3"/></svg>
+      <span class="alh-btn__txt">Alhajero</span>
+      <b class="alh-btn__n" id="nCarrito">0</b>
+    </button>
+  </div>
+</header>
+
+<!-- Menú móvil -->
+<div class="menu-movil" id="menuMovil" hidden>
+  <nav aria-label="Menú">
+    <a href="#/tienda" class="menu-movil__gr">Tienda</a>
+    <div class="menu-movil__cats" id="menuMovilCats"></div>
+    <a href="#/sobre-buda" class="menu-movil__gr">Sobre Buda</a>
+    <a href="#/ayuda" class="menu-movil__gr">Ayuda</a>
+    <a href="#/contacto" class="menu-movil__gr">Contacto</a>
+  </nav>
+</div>
+
+<main id="main">
+
+<!-- ===================== INICIO ===================== -->
+<div id="vistaInicio">
+
+  <!-- La vitrina -->
+  <section class="vitrina" aria-labelledby="vitrinaTit">
+    <h1 class="sr" id="vitrinaTit">Buda: joyas en plata 925, acero y alpaca</h1>
+    <div class="vitrina__cab">
+      <p class="vitrina__sub"><b id="hoyN">0</b> piezas en stock hoy</p>
+    </div>
+
+    <div class="mostrador">
+      <div class="mostrador__barra">
+        <div class="mostrador__tabs" id="estanteTabs" role="tablist" aria-label="Qué mostrar en la vitrina"></div>
+        <div class="mostrador__nav">
+          <button class="redondo" id="estPrev" aria-label="Piezas anteriores"><svg viewBox="0 0 24 24"><path d="m14.500 6-6 6 6 6"/></svg></button>
+          <button class="redondo" id="estNext" aria-label="Piezas siguientes"><svg viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="estante" id="estante" tabindex="0" aria-label="Piezas en la vitrina"></div>
+      <div class="mostrador__tabla" aria-hidden="true"></div>
+    </div>
+
+    <div class="ritual" id="ritual">
+      <div class="ritual__txt">
+        <h2>Tu alhajero</h2>
+        <p>Arrastrá una pieza hasta acá o tocá <b>+</b>.</p>
+      </div>
+      <button class="ritual__caja" id="dropCaja" aria-label="Abrir mi alhajero">
+        <img src="img/alhajero-abierto.png" alt="" width="750" height="1000">
+        <span class="ritual__piezas" id="cajaPiezas"></span>
+        <span class="ritual__hint" id="cajaHint">Soltá acá</span>
+      </button>
+      <div class="ticket">
+        <div class="ticket__pantalla">
+          <span id="ticketN">0 piezas</span>
+          <b id="ticketTotal">$0</b>
+        </div>
+        <button class="btn btn--tinta" id="ticketVer">Ver mi alhajero <span aria-hidden="true">↗</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Beneficios -->
+  <ul class="benef" aria-label="Beneficios">
+    <li><a href="#/tienda/caravanas/caravanas-brilli">3x2 en Caravanas Brilli</a></li>
+    <li>Envío gratis desde $3.000</li>
+    <li>Retiro en Río Negro 1342</li>
+  </ul>
+
+  <!-- En stock hoy -->
+  <section class="sec" aria-labelledby="hoyTit">
+    <header class="sec__cab">
+      <h2 id="hoyTit">En stock hoy</h2>
+      <a class="enlace" href="#/tienda">Ver con filtros</a>
+    </header>
+    <div class="subcats" id="hoyChips"></div>
+    <div class="grilla" id="hoyGrilla"></div>
+    <div class="mas" id="hoyMas"></div>
+  </section>
+
+  <!-- Categorías -->
+  <section class="sec" aria-labelledby="catsTit">
+    <header class="sec__cab sec__cab--centro">
+      <h2 id="catsTit">Categorías</h2>
+      <a class="enlace" href="#/tienda">Ver todo</a>
+    </header>
+    <div class="cats" id="cats"></div>
+  </section>
+
+
+  <!-- Reseñas -->
+  <section class="sec" aria-labelledby="resTit">
+    <header class="sec__cab">
+      <h2 id="resTit">Lo que dicen de Buda</h2>
+    </header>
+    <div class="resenas" id="resenas"></div>
+  </section>
+
+  <!-- Instagram -->
+  <section class="sec" aria-labelledby="igTit">
+    <header class="sec__cab">
+      <h2 id="igTit">Instagram</h2>
+      <a class="enlace" href="https://www.instagram.com/buda_uy/" target="_blank" rel="noopener">@buda_uy</a>
+    </header>
+    <div class="ig" id="ig"></div>
+  </section>
+</div>
+
+<!-- Vistas dinámicas: tienda, producto, ayuda, contacto -->
+<div id="vista" hidden></div>
+
+</main>
+
+<!-- Pie -->
+<footer class="pie">
+  <div class="pie__news">
+    <h2>Suscribite a nuestro newsletter</h2>
+    <form id="formNews" class="pie__form" novalidate>
+      <label class="sr" for="newsEmail">Email</label>
+      <input id="newsEmail" type="email" placeholder="Tu email" autocomplete="email" required>
+      <button class="btn btn--rosa" type="submit">Suscribirme</button>
+    </form>
+    <p class="pie__msg" id="newsMsg" role="status"></p>
+  </div>
+  <div class="pie__cols">
+    <div>
+      <h3>Buda Store</h3>
+      <p>Río Negro 1342<br>Lunes a viernes de 11 a 19 h<br>Sábados de 10 a 14 h</p>
+    </div>
+    <div>
+      <h3>Sobre Buda</h3>
+      <p><a href="#/sobre-buda">Quiénes somos</a><br><a href="tel:+59829083806">Tel. 2908 3806</a><br><a href="https://wa.me/59891793081" target="_blank" rel="noopener">WhatsApp 091 793 081</a><br><a href="https://www.instagram.com/buda_uy/" target="_blank" rel="noopener">Instagram</a></p>
+    </div>
+    <div>
+      <h3>+ Info</h3>
+      <p><a href="#/ayuda/medidas">Tabla de talles</a><br><a href="#/ayuda/pick-up">Pick up y envíos</a><br><a href="#/ayuda/pedidos-y-pagos">Pedidos y pagos</a><br><a href="#/contacto">Escribinos</a></p>
+    </div>
+    <div>
+      <h3>Tienda</h3>
+      <p id="pieCats"></p>
+    </div>
+  </div>
+  <div class="pie__base">
+    <span>© 2026 Buda</span>
+    <span>Borrador de rediseño · no reemplaza a buda.com.uy</span>
+  </div>
+</footer>
+
+<!-- WhatsApp -->
+<a class="wa" href="https://wa.me/59891793081?text=Te%20escribo%20desde%20la%20web%20con%20la%20siguiente%20consulta%20" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500a8.500 8.500 0 0 0-7.300 12.800L3.500 20.500l4.300-1.100A8.500 8.500 0 1 0 12 3.500Z"/><path d="M9 8.500c-.3 1 .2 2.500 1.700 4s3 2 4 1.700l.800-1.200-1.700-1-.800.700c-.700-.300-1.500-1.100-1.800-1.800l.700-.800-1-1.700L9 8.500Z"/></svg>
+</a>
+
+<!-- Velo + paneles -->
+<div class="velo" id="velo" hidden></div>
+
+<aside class="panel" id="panelCarrito" aria-label="Mi alhajero" hidden>
+  <header class="panel__cab">
+    <h2>Mi alhajero</h2>
+    <button class="icono" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </header>
+  <div class="panel__cuerpo" id="carritoCuerpo"></div>
+</aside>
+
+<aside class="panel" id="panelFavs" aria-label="Favoritos" hidden>
+  <header class="panel__cab">
+    <h2>Favoritos</h2>
+    <button class="icono" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </header>
+  <div class="panel__cuerpo" id="favsCuerpo"></div>
+</aside>
+
+<div class="buscador" id="buscador" hidden>
+  <div class="buscador__caja">
+    <label class="sr" for="buscarInput">Buscar en la tienda</label>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>
+    <input id="buscarInput" type="search" placeholder="Buscá: collar, punto de luz, plata…" autocomplete="off">
+    <button class="icono" data-cerrar aria-label="Cerrar búsqueda"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="buscador__res" id="buscarRes"></div>
+</div>
+
+<div class="aviso-flot" id="avisoFlot" role="status" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
