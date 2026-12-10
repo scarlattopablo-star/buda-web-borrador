@@ -21,3 +21,17 @@ Y abrir http://localhost:4173
 
 - Conectar carrito y pago a LUNA (hoy el pedido sale por WhatsApp).
 - Newsletter, login y cuenta de cliente.
+
+## Estado al 9/12/2026
+
+- Publicado como borrador en https://scarlattopablo-star.github.io/buda-web-borrador/ (repo `scarlattopablo-star/buda-web-borrador`, GitHub Pages). Para actualizarlo: commit y push a `main`.
+- Panel de administración de prueba en `admin.html` (`js/admin.js`, `js/ajustes.js`, `css/admin.css`). Guarda en el navegador (`localStorage`, clave `buda.admin`); no tiene login ni base de datos.
+
+## Para migrar (dejar LUNA y reemplazar buda.com.uy)
+
+1. Base de datos y login para el panel, así los cambios de Giovanna los ven todos.
+2. Copiar todas las fotos a hosting propio: hoy se cargan del CDN de LUNA y dejan de verse si se da de baja.
+3. Checkout y pagos (Mercado Pago), stock que baje con cada venta, registro de pedidos y métricas de ventas.
+4. Dominio buda.com.uy, redirecciones desde las URLs actuales, quitar el `noindex`, pasar Tag Manager y píxeles.
+5. Volver a relevar el catálogo justo antes del cambio: `js/data.js` es una foto del 9/12/2026.
+6. Completar Términos y condiciones y conectar el newsletter.
