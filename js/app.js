@@ -20,6 +20,8 @@
     brilliCat: 'caravanas/caravanas-brilli'
   };
 
+  Object.keys(window.BUDA_CFG || {}).forEach(function (k) { CFG[k] = window.BUDA_CFG[k]; });   // ajustes del panel de administración
+
   var CATS = window.BUDA_CATS || [];
   var PRODS = window.BUDA_PRODUCTS || [];
   var porId = {};
@@ -30,8 +32,9 @@
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function precio(n) { return '$' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
-  function foto(p, i) { return CFG.cdn + (p.im[i || 0] || p.im[0]); }
-  function fotoMini(p) { return CFG.cdnMini + p.im[0]; }
+  function esUrl(f) { return /^(data:|https?:|blob:)/.test(f); }                // fotos cargadas desde el panel
+  function foto(p, i) { var f = p.im[i || 0] || p.im[0]; return esUrl(f) ? f : CFG.cdn + f; }
+  function fotoMini(p) { return esUrl(p.im[0]) ? p.im[0] : CFG.cdnMini + p.im[0]; }
   function sinAcentos(s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function enCat(p, slug) { return p.c.indexOf(slug) > -1; }
   function nombreCat(slug) {
@@ -52,6 +55,7 @@
   // Precio a mostrar: de lista, o con el descuento por transferencia si la llave está prendida.
   function precioVista(p) {
     if (verTransf && llevaTransferencia(p)) return '<s>' + precio(p.p) + '</s> ' + precio(p.p * (1 - CFG.transferenciaPct / 100));
+    if (p.antes > p.p) return '<s>' + precio(p.antes) + '</s> ' + precio(p.p);   // precio de oferta cargado en el panel
     return precio(p.p);
   }
   function esBrilli(p) { return CFG.brilli3x2 && enCat(p, CFG.brilliCat); }
@@ -306,6 +310,10 @@
   }
 
   function iniciarInicio() {
+    // Franja de beneficios según lo configurado en el panel
+    $('#benefEnvio').textContent = 'desde ' + precio(CFG.envioGratisDesde);
+    $('#benef3x2').hidden = !CFG.brilli3x2;
+    $('.benef').style.gridTemplateColumns = CFG.brilli3x2 ? '' : (matchMedia('(max-width: 720px)').matches ? '' : '1fr 1fr');
     // Menú grande y menú móvil
     var mega = '', mov = '', pie = '';
     CATS.forEach(function (c) {
@@ -609,10 +617,10 @@
     $('#vista').innerHTML = '<div class="pag"><nav class="migas" aria-label="Estás en"><a href="#/">Inicio</a> / <a href="#/tienda">Tienda</a>' +
       (cat ? ' / <a href="#/tienda/' + cat[0] + '">' + esc(cat[1]) + '</a>' : '') + '</nav>' +
       '<div class="prod"><div class="prod__gal"><div class="prod__foto" id="prodFoto"><img src="' + foto(p) + '" alt="' + esc(p.n) + '"></div>' +
-      (p.im.length > 1 ? '<div class="prod__minis">' + p.im.map(function (f, i) { return '<button data-img="' + i + '" aria-current="' + (i === 0) + '" aria-label="Foto ' + (i + 1) + '"><img src="' + CFG.cdnMini + f + '" alt=""></button>'; }).join('') + '</div>' : '') + '</div>' +
+      (p.im.length > 1 ? '<div class="prod__minis">' + p.im.map(function (f, i) { return '<button data-img="' + i + '" aria-current="' + (i === 0) + '" aria-label="Foto ' + (i + 1) + '"><img src="' + (esUrl(f) ? f : CFG.cdnMini + f) + '" alt=""></button>'; }).join('') + '</div>' : '') + '</div>' +
       '<div class="prod__inf">' + (p.m.length ? '<p class="ojo">' + esc(p.m.join(' · ')) + '</p>' : '') +
       '<h1>' + esc(p.n) + '</h1>' +
-      '<div class="prod__pre"><b>' + precio(p.p) + '</b>' + transf + '</div>' + stock +
+      '<div class="prod__pre">' + (p.antes > p.p ? '<s>' + precio(p.antes) + '</s> ' : '') + '<b>' + precio(p.p) + '</b>' + transf + '</div>' + stock +
       (p.d && sinAcentos(p.d) !== sinAcentos(p.n.trim()) ? '<p class="prod__desc">' + esc(p.d) + '</p>' : '') +
       '<div class="prod__compra"><span class="cant"><button id="pMenos" aria-label="Menos">−</button><span id="pCant">1</span><button id="pMas" aria-label="Más">+</button></span>' +
       '<button class="btn btn--tinta" id="pSumar"' + (agotado ? ' disabled' : '') + '>' + (agotado ? 'Sin stock' : 'Sumar a mi alhajero · ' + precio(p.p)) + '</button>' +
@@ -622,7 +630,7 @@
       '<details><summary>Envíos y retiro</summary><div><p>Retiro sin costo en Río Negro 1342, a partir de 2 días hábiles de recibido el pago.</p><p>Montevideo: 2 a 3 días hábiles, ' + precio(CFG.envioMontevideo) + '. Interior: 4 a 7 días por Agencia DAC, ' + precio(CFG.envioInterior) + '. Gratis en compras desde ' + precio(CFG.envioGratisDesde) + '.</p></div></details>' +
       medidas +
       '<details><summary>Cuidados</summary><div><p>Si tu joya tiene baño o enchapado, evitá el contacto con líquidos, perfumes y cremas para preservar su color. No te bañes con ella.</p><p>Guardala en un alhajero o empaque hermético, cada pieza por separado.</p></div></details>' +
-      '</div><p class="prod__sku">Código ' + esc(p.sku) + ' · <a href="' + CFG.sitioActual + p.u + '" target="_blank" rel="noopener">Ver en la web actual</a></p></div></div>' +
+      (p.u ? '</div><p class="prod__sku">Código ' + esc(p.sku) + ' · <a href="' + CFG.sitioActual + p.u + '" target="_blank" rel="noopener">Ver en la web actual</a></p></div></div>' : '</div></div></div>') +
       (rel.length ? '<section class="rel"><h2>También te puede interesar</h2><div class="grilla grilla--4">' + rel.slice(0, 4).map(tarjeta).join('') + '</div></section>' : '') + '</div>';
 
     var cant = 1;

@@ -838,3 +838,9 @@ html, body { overflow-x: clip; }
   .benef li > * { padding: 18px 14px; }
 }
 .benef span { color: rgba(255, 255, 255, .9); font-size: 12px; }
+
+/* Encabezado en el rosa de Buda */
+:root { --rosa-buda: #fbcedf; }
+.cab, .cab.is-scroll { background: var(--rosa-buda); border-bottom-color: rgba(29, 26, 26, .1); }
+.cab__logo img { max-width: none; flex: none; aspect-ratio: 606 / 150; }
+@media (max-width: 720px) { .cab { grid-template-columns: auto 1fr auto; } .cab__logo { justify-self: start; } }
