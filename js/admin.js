@@ -29,10 +29,16 @@
     if (!c[3].length) OPC.push([c[0], c[1], [c[0]]]);
     c[3].forEach(function (s) { OPC.push([s[0], c[1] + ' · ' + s[1], [c[0], s[0]]]); });
   });
+  // Categorías donde una pieza puede estar además de en la suya (Nuevos ingresos, Caravanas nueva)
+  var EXTRA = CATS.filter(function (c) { return c[4]; }).map(function (c) { return c[0]; });
   function catDe(p) {
-    var mejor = null;
-    OPC.forEach(function (o) { if (p.c.indexOf(o[0]) > -1 && (!mejor || o[0].length > mejor[0].length)) mejor = o; });
-    return mejor;
+    var mejor = null, extra = null;
+    OPC.forEach(function (o) {
+      if (p.c.indexOf(o[0]) < 0) return;
+      if (EXTRA.indexOf(o[0]) > -1) { extra = extra || o; return; }
+      if (!mejor || o[0].length > mejor[0].length) mejor = o;
+    });
+    return mejor || extra;
   }
 
   /* ---------- Guardar ---------- */
@@ -139,6 +145,7 @@
     $('#eDesc').value = p ? p.d : '';
     $('#eVisible').checked = p ? !p.oculto : true;
     $('#eOutlet').checked = p ? p.c.indexOf('outlet') > -1 : false;
+    $$('[data-extra]').forEach(function (i) { i.checked = p ? p.c.indexOf(i.dataset.extra) > -1 : false; });
     var cat = p ? catDe(p) : null;
     $('#eCat').innerHTML = (cat ? '' : '<option value="">Elegí una categoría</option>') + OPC.map(function (o) { return '<option value="' + o[0] + '"' + (cat && cat[0] === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('');
     $('#eBorrar').hidden = !(p && p.nuevo);
@@ -178,7 +185,9 @@
     else if (!ed.fotos.length && $('#eVisible').checked) err = 'Agregá al menos una foto, o apagá “Visible en la tienda”.';
     if (err) { $('#eError').textContent = err; $('#eError').hidden = false; return; }
     var o = OPC.filter(function (x) { return x[0] === slug; })[0];
-    var cats = o[2].concat($('#eOutlet').checked ? ['outlet'] : []);
+    var cats = o[2].slice();
+    $$('[data-extra]').forEach(function (i) { if (i.checked && cats.indexOf(i.dataset.extra) < 0) cats.push(i.dataset.extra); });
+    if ($('#eOutlet').checked) cats.push('outlet');
     var datos = { n: n, p: pr, s: st, d: $('#eDesc').value.trim(), c: cats, im: ed.fotos.slice(), antes: antes, oculto: !$('#eVisible').checked };
     var p = ed.p, previo = JSON.stringify(A);
     if (ed.nueva) {

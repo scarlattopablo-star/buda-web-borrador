@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/admin.css?v=1796860832">
+<link rel="stylesheet" href="css/admin.css?v=1796861435">
 </head>
 <body>
 
@@ -122,6 +122,8 @@
       </div>
       <label class="campo"><span>Descripción</span><textarea id="eDesc" rows="4"></textarea></label>
       <label class="llave"><input type="checkbox" id="eVisible"><span></span><b>Visible en la tienda</b><small>Si la apagás, la pieza queda guardada pero no se muestra.</small></label>
+      <label class="llave"><input type="checkbox" data-extra="nuevos-ingresos"><span></span><b>Mostrar también en Nuevos ingresos</b></label>
+      <label class="llave"><input type="checkbox" data-extra="solo-caravanas"><span></span><b>Mostrar también en Caravanas</b><small>La categoría nueva, sin divisiones.</small></label>
       <label class="llave"><input type="checkbox" id="eOutlet"><span></span><b>Mostrar también en Outlet</b></label>
       <p class="error" id="eError" role="alert" hidden></p>
     </div>
@@ -145,8 +147,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/data.js?v=1796860832"></script>
-<script src="js/ajustes.js?v=1796860832"></script>
-<script src="js/admin.js?v=1796860832"></script>
+<script src="js/data.js?v=1796861435"></script>
+<script src="js/ajustes.js?v=1796861435"></script>
+<script src="js/admin.js?v=1796861435"></script>
 </body>
 </html>

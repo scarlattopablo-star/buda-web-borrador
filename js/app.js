@@ -45,7 +45,7 @@
     return slug;
   }
   function catPrincipal(p) {
-    for (var i = 0; i < CATS.length; i++) if (CATS[i][0] !== 'outlet' && enCat(p, CATS[i][0])) return CATS[i];
+    for (var i = 0; i < CATS.length; i++) if (CATS[i][0] !== 'outlet' && !CATS[i][4] && enCat(p, CATS[i][0])) return CATS[i];
     return CATS.filter(function (c) { return enCat(p, c[0]); })[0] || null;
   }
   function cuenta(slug) { return PRODS.filter(function (p) { return enCat(p, slug); }).length; }
@@ -336,7 +336,9 @@
     // Categorías
     $('#cats').innerHTML = CATS.map(function (c) {
       var n = cuenta(c[0]);
-      return '<a class="cat" href="#/tienda/' + c[0] + '"><img src="' + CFG.cdn + c[2] + '" alt="" loading="lazy">' +
+      if (!n) return '';                                   // las categorías vacías aparecen cuando tienen piezas
+      var img = c[2] ? CFG.cdn + c[2] : foto(PRODS.filter(function (p) { return enCat(p, c[0]); })[0]);
+      return '<a class="cat" href="#/tienda/' + c[0] + '"><img src="' + img + '" alt="" loading="lazy">' +
         '<span class="cat__txt"><b>' + esc(c[1]) + '</b><small>' + n + (n === 1 ? ' pieza' : ' piezas') + '</small></span></a>';
     }).join('');
 
@@ -552,7 +554,9 @@
     var l = filtrar(), visibles = l.slice(0, filtros.ver);
     $('#tiendaN').textContent = l.length + (l.length === 1 ? ' pieza' : ' piezas');
     $('#tiendaGrilla').innerHTML = visibles.length ? visibles.map(tarjeta).join('')
-      : '<div class="sin-res" style="grid-column:1/-1"><h3>No encontramos piezas con esos filtros</h3><button class="btn btn--linea" id="limpiarFiltros">Limpiar filtros</button></div>';
+      : (filtros.cat && !cuenta(filtros.cat)
+        ? '<div class="sin-res" style="grid-column:1/-1"><h3>Todavía no hay piezas en esta categoría</h3><a class="btn btn--linea" href="#/tienda">Ver toda la tienda</a></div>'
+        : '<div class="sin-res" style="grid-column:1/-1"><h3>No encontramos piezas con esos filtros</h3><button class="btn btn--linea" id="limpiarFiltros">Limpiar filtros</button></div>');
     $('#tiendaMas').innerHTML = l.length > visibles.length
       ? '<span>Viendo ' + visibles.length + ' de ' + l.length + '</span><button class="btn btn--linea" id="verMas">Ver más piezas</button>' : '';
   }

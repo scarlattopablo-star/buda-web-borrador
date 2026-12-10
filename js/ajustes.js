@@ -2,6 +2,13 @@
    Por ahora los cambios se guardan en este navegador; al publicar la web se conectan a una base de datos. */
 (function () {
   'use strict';
+  // Categorías que no vienen del relevamiento: arrancan vacías y se llenan desde el panel.
+  // El quinto dato (true) indica que una pieza puede estar acá además de en su categoría de siempre.
+  var cats = window.BUDA_CATS || [];
+  var fuera = cats.map(function (c) { return c[0]; }).indexOf('outlet');
+  cats.splice(fuera < 0 ? cats.length : fuera, 0, ['solo-caravanas', 'Caravanas', '', [], true]);
+  cats.unshift(['nuevos-ingresos', 'Nuevos ingresos', '', [], true]);
+
   var base = window.BUDA_PRODUCTS || [];
   window.BUDA_BASE = base.map(function (p) { return JSON.parse(JSON.stringify(p)); });
   var a;
